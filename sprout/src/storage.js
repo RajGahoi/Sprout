@@ -4,6 +4,37 @@ import { normalizePomodoroSettings, sanitizeActiveTimer, sanitizeFocusHistory } 
 
 export const STORAGE_KEY = 'sprout.v1';
 
+export function createMemoryStorage() {
+  const store = new Map();
+  return {
+    getItem(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    setItem(key, value) {
+      store.set(key, String(value));
+    },
+    removeItem(key) {
+      store.delete(key);
+    },
+    clear() {
+      store.clear();
+    },
+  };
+}
+
+export function getSafeStorage(fallback = createMemoryStorage()) {
+  try {
+    const storage = globalThis.localStorage;
+    if (!storage) return fallback;
+    const probeKey = '__sprout_storage_probe__';
+    storage.setItem(probeKey, '1');
+    storage.removeItem(probeKey);
+    return storage;
+  } catch {
+    return fallback;
+  }
+}
+
 export function loadState(storage, defaults, key = STORAGE_KEY) {
   try {
     const restored = JSON.parse(storage.getItem(key) || '{}');

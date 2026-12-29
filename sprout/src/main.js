@@ -8,7 +8,7 @@ import {
   currentWeekStart, weeklyPlanProgress,
 } from './achievements.js';
 import { visibleTasks, plantStage, parseTasks, moveTask, toggleTask, deleteTask } from "./planner.js";
-import { loadState, saveState } from "./storage.js";
+import { getSafeStorage, loadState, saveState } from "./storage.js";
 import {
   DEFAULT_POMODORO, MIN_DURATION, MAX_FOCUS_MINUTES, MAX_BREAK_MINUTES,
   MIN_LONG_BREAK_INTERVAL, MAX_LONG_BREAK_INTERVAL,
@@ -41,7 +41,8 @@ const KEY='sprout.v1',DEF={
   streak:0,
   subjectColors:{}
 };
-let S=loadState(localStorage,DEF,KEY);
+const safeStorage = getSafeStorage();
+let S=loadState(safeStorage,DEF,KEY);
 S.earnedBadges = normalizeEarnedBadges(S.earnedBadges);
 S.demoMode = S.demoMode === true;
 const palette = ['#3976b8','#8b5ca8','#38845b','#b36b25','#b34f70','#237f86','#886b36','#635bc0','#a54b3c','#526b80'];
@@ -132,7 +133,7 @@ function save(){
   persist();
 }
 function persist() {
-  if (!saveState(localStorage, S, KEY)) $('#err').hidden = false;
+  if (!saveState(safeStorage, S, KEY)) $('#err').hidden = false;
 }
 const SEED=[['Biology','Summarise Chapter 4','Read just the first page of Chapter 4'],['Maths','Practise 5 integration problems','Solve one worked example'],['History','Outline your essay introduction','Write one opening sentence'],['Physics','Review lab notes','Skim your lab notes once'],['English','Annotate the assigned poem','Underline three lines that stand out'],['Chemistry','Make 20 flashcards','Make 5 flashcards'],['CS','Debug assignment 3','Re-read the error message and note one clue']].map(x=>({s:x[0],t:x[1],tiny:x[2],done:false}));
 const HIST=[['Mon','Okay',4],['Tue','Great',7],['Wed','Low',2],['Thu','Okay',4],['Fri','Great',6],['Sat','Low',1],['Sun','Okay',3]].map(x=>({d:x[0],e:x[1],n:x[2]}));
