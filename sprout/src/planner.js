@@ -51,3 +51,23 @@ export function toggleTask(tasks, id, done) {
 export function deleteTask(tasks, id) {
   return tasks.filter(task => task.id != id);
 }
+
+export function taskKey(task) {
+  const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const subject = clean(task?.s) || 'general';
+  return subject + '\u0000' + clean(task?.t);
+}
+
+export function findDuplicateTasks(tasks, candidates, ignoreId = null) {
+  const seen = new Set(
+    tasks
+      .filter(task => ignoreId == null || task.id != ignoreId)
+      .map(taskKey)
+  );
+  return candidates.filter(task => {
+    const key = taskKey(task);
+    const duplicate = seen.has(key);
+    seen.add(key);
+    return duplicate;
+  });
+}

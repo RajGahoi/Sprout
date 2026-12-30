@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deleteTask, moveTask, parseTasks, plantStage, toggleTask, visibleTasks } from '../src/planner.js';
+import { deleteTask, findDuplicateTasks, moveTask, parseTasks, plantStage, taskKey, toggleTask, visibleTasks } from '../src/planner.js';
 
 const tasks = Array.from({ length: 6 }, (_, index) => ({
   id: index + 1, s: 'Maths', t: 'Task ' + (index + 1),
@@ -46,5 +46,22 @@ describe('task management and energy adaptation', () => {
     expect(visibleTasks(tasks, 'great')).toHaveLength(6);
     expect(visibleTasks(tasks, null)).toHaveLength(6);
     expect(visibleTasks(tasks, 'low').map(task => task.tiny)).toEqual(['Step 1', 'Step 2']);
+  });
+
+  it('detects duplicate tasks by normalized title and subject, including within a batch', () => {
+    const existing = [
+      { id: 1, s: 'Maths', t: 'Integrals' },
+      { id: 2, s: 'Physics', t: 'Integrals' },
+      { id: 3, s: 'General', t: 'Read chapter' },
+    ];
+    expect(findDuplicateTasks(existing, [{ s: ' maths ', t: '  Integrals ' }])).toHaveLength(1);
+    expect(findDuplicateTasks(existing, [{ s: '', t: 'read   chapter' }])).toHaveLength(1);
+    expect(findDuplicateTasks(existing, [{ s: 'History', t: 'Integrals' }])).toEqual([]);
+    expect(findDuplicateTasks([], [
+      { id: 4, s: 'Maths', t: 'Vectors' },
+      { id: 5, s: 'maths', t: 'vectors' },
+    ])).toEqual([{ id: 5, s: 'maths', t: 'vectors' }]);
+    expect(findDuplicateTasks(existing, [{ s: 'Maths', t: 'Integrals' }], 1)).toEqual([]);
+    expect(taskKey({ s: '  General  ', t: ' Read  chapter ' })).toBe(taskKey({ t: 'read chapter' }));
   });
 });

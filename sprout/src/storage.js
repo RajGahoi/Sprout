@@ -1,6 +1,7 @@
 import { calendar, nextOccurrence, occurrenceKey, taskDeadline } from './recurrence.js';
 import { cleanOrder, taskPriority } from './prioritization.js';
 import { normalizePomodoroSettings, sanitizeActiveTimer, sanitizeFocusHistory } from './focus-timer.js';
+import { normalizeWorkloadState } from './workload-monitor.js';
 
 export const STORAGE_KEY = 'sprout.v1';
 
@@ -91,6 +92,8 @@ export function loadState(storage, defaults, key = STORAGE_KEY) {
     const merged = { ...defaults, ...restored, set: { ...defaults.set, ...settings } };
     if ('pomodoro' in defaults || 'pomodoro' in restored)
       merged.pomodoro = normalizePomodoroSettings(restored.pomodoro, defaults.pomodoro);
+    if ('workload' in defaults || 'workload' in restored)
+      merged.workload = normalizeWorkloadState(restored.workload);
     if ('subjectColors' in defaults || 'subjectColors' in restored) {
       const colors = restored.subjectColors;
       merged.subjectColors = Object.fromEntries(
